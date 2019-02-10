@@ -219,23 +219,19 @@ function Get-WindowsUpdate {
 
 		[Parameter()]
 		[ValidateNotNullOrEmpty()]
-		[ValidateSet('True', 'False')]
-		[string]$Installed = 'False',
+		[switch]$Installed,
 
 		[Parameter()]
 		[ValidateNotNullOrEmpty()]
-		[ValidateSet('True', 'False')]
-		[string]$Hidden,
+		[switch]$Hidden,
 
 		[Parameter()]
 		[ValidateNotNullOrEmpty()]
-		[ValidateSet('True', 'False')]
-		[string]$Assigned,
+		[switch]$Assigned,
 
 		[Parameter()]
 		[ValidateNotNullOrEmpty()]
-		[ValidateSet('True', 'False')]
-		[string]$RebootRequired
+		[switch]$RebootRequired
 	)
 	begin {
 		$ErrorActionPreference = 'Stop'
@@ -249,12 +245,12 @@ function Get-WindowsUpdate {
 			$criteriaParams = @{}
 
 			## Had to set these to string values because if they're boolean they will have a $false value even if
-			## they aren't set.  I needed to check for a $null value.ided
-			@('Installed', 'Hidden', 'Assigned', 'RebootRequired').where({ (Get-Variable -Name $_).Value }).foreach({
-					$criteriaParams[$_] = if ((Get-Variable -Name $_).Value -eq 'True') {
-						$true 
+			## they aren't set.  I needed to check for a $null value.
+			@('Installed', 'Hidden', 'Assigned', 'RebootRequired').foreach({
+					if ($PSBoundParameters.ContainsKey($_)) {
+						$criteriaParams[$_] = $true	
 					} else {
-						$false 
+						$criteriaParams[$_] = $false
 					}
 				})
 			$query = NewUpdateCriteriaQuery @criteriaParams
